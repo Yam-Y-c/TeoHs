@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>가디언즈 아카이브 | AXIS(지태오)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #05060a;
+            --panel-bg: rgba(9, 14, 23, 0.9);
+            --neon-cyan: #00f0ff;
+            --neon-dim: rgba(0, 240, 255, 0.2);
+            --text-main: #e0e0e0;
+            --stripe-color: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 240, 255, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(0, 240, 255, 0.05) 0%, transparent 50%);
+            color: var(--text-main);
+            font-family: 'Noto Sans KR', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+            overflow-x: hidden;
+        }
+
+        /* 데코레이션 배경 요소 */
+        .bg-decor { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
+        .bg-circle { position: absolute; border: 1px solid var(--neon-dim); border-radius: 50%; }
+        .bg-circle-1 { width: 300px; height: 300px; top: -50px; left: -100px; border-style: dashed; }
+        .bg-circle-2 { width: 500px; height: 500px; bottom: -150px; right: -200px; opacity: 0.5; }
+
+        .container { width: 100%; max-width: 1200px; display: flex; flex-direction: column; gap: 1rem; z-index: 1; }
+
+        header { text-align: center; border-bottom: 2px solid var(--neon-cyan); padding-bottom: 1rem; margin-bottom: 1rem; }
+        h1 { font-family: 'Orbitron', sans-serif; color: var(--neon-cyan); font-size: 2.8rem; letter-spacing: 5px; text-shadow: 0 0 10px var(--neon-cyan); margin-bottom: 1.5rem; }
+
+        .nav-menu { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+        .nav-btn {
+            background: transparent; color: var(--neon-cyan); border: 1px solid var(--neon-cyan);
+            padding: 0.8rem 2rem; font-family: 'Orbitron', sans-serif; font-size: 1.1rem; font-weight: 700;
+            letter-spacing: 2px; cursor: pointer; transition: all 0.3s ease;
+            clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+        }
+        .nav-btn:hover, .nav-btn.active { background: var(--neon-cyan); color: var(--bg-color); box-shadow: 0 0 15px var(--neon-cyan); }
+
+        /* [변경] 스와이프 안내 (사각형 밖으로 이동) */
+        .slider-instruction { text-align: center; color: var(--neon-cyan); font-weight: bold; margin: 0.5rem 0 1.5rem 0; font-size: 1rem; letter-spacing: 1px; animation: pulse 2s infinite; text-shadow: 0 0 5px var(--neon-cyan); }
+        @keyframes pulse { 0% { opacity: 0.7; } 50% { opacity: 1; } 100% { opacity: 0.7; } }
+
+        /* 메인 콘텐츠 패널 */
+        .content-panel {
+            background: var(--panel-bg); border: 1px solid var(--neon-dim); padding: 3rem 1rem;
+            position: relative; min-height: 500px; box-shadow: inset 0 0 30px rgba(0, 240, 255, 0.1);
+            clip-path: polygon(40px 0, 100% 0, 100% calc(100% - 40px), calc(100% - 40px) 100%, 0 100%, 0 40px);
+        }
+
+        .panel-decor-left { position: absolute; bottom: 0; left: 0; width: 120px; height: 120px; background: repeating-linear-gradient(45deg, transparent, transparent 10px, var(--stripe-color) 10px, var(--stripe-color) 15px); clip-path: polygon(0 100%, 100% 100%, 0 0); opacity: 0.6; pointer-events: none; }
+        .panel-decor-right { position: absolute; top: 0; right: 0; width: 100px; height: 100px; border-top: 5px solid var(--neon-cyan); border-right: 5px solid var(--neon-cyan); pointer-events: none; }
+
+        .tab-content { display: none; animation: fadeIn 0.4s ease-in-out forwards; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 슬라이더 영역 CSS */
+        .slider-outer-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 1000px; /* [변경] 이미지 영역 너비 확장 */
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px; /* 화살표와 이미지 사이 간격 */
+        }
+
+        .slider-container {
+            position: relative;
+            flex-grow: 1;
+            overflow: hidden;
+            border: 2px solid var(--neon-dim);
+            border-radius: 5px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .slider-wrapper { display: flex; transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); width: 100%; }
+        .slide { min-width: 100%; display: flex; justify-content: center; align-items: center; background: #000; }
+        .slide img {
+            width: 100%;
+            height: auto;
+            max-height: 80vh; /* [변경] 세로 크기 확대 */
+            object-fit: contain;
+            pointer-events: none;
+        }
+
+        /* [변경] 좌우 화살표 버튼 (이미지 바깥 배치) */
+        .arrow-btn {
+            background: transparent;
+            color: var(--neon-cyan);
+            border: 2px solid var(--neon-cyan);
+            width: 50px;
+            height: 50px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.2s ease;
+            position: relative; /* absolute 해제 */
+            top: auto;
+            transform: none;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+        .arrow-btn:hover { background: var(--neon-cyan); color: #000; box-shadow: 0 0 15px var(--neon-cyan); }
+        .arrow-btn:active { transform: scale(0.95); }
+
+        @media (max-width: 1024px) {
+            .container { max-width: 100%; }
+            .slider-outer-wrapper { gap: 10px; }
+            .arrow-btn { width: 40px; height: 40px; font-size: 1.2rem; }
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .nav-btn { width: 100%; text-align: center; padding: 0.6rem 1rem; font-size: 1rem; }
+            .content-panel { padding: 2rem 0.5rem; }
+            .slider-outer-wrapper { gap: 5px; }
+            /* 모바일에서는 화살표를 숨기고 스와이프만 강조하고 싶다면 아래 주석 해제 */
+            /* .arrow-btn { display: none; } */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-decor">
+        <div class="bg-circle bg-circle-1"></div>
+        <div class="bg-circle bg-circle-2"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>GUARDIANS ARCHIVE</h1>
+            <nav class="nav-menu">
+                <button class="nav-btn active" onclick="openTab('profile')">PROFILE</button>
+                <button class="nav-btn" onclick="openTab('worldview')">WORLD VIEW</button>
+                <button class="nav-btn" onclick="openTab('system')">SYSTEM</button>
+            </nav>
+        </header>
+
+        <div class="slider-instruction">⟪ PC: 화살표 클릭 | 모바일: 좌우로 스와이프 ⟫</div>
+
+        <main class="content-panel">
+            <div class="panel-decor-left"></div>
+            <div class="panel-decor-right"></div>
+
+            <section id="profile" class="tab-content active">
+                <div class="slider-outer-wrapper">
+                    <button class="arrow-btn prev-btn" onclick="moveSlide('profile', -1)">❮</button>
+                    <div class="slider-container" 
+                         ontouchstart="handleTouchStart(event)" 
+                         ontouchend="handleTouchEnd(event, 'profile')">
+                        <div class="slider-wrapper" id="wrapper-profile">
+                            <div class="slide"><img src="https://raw.githubusercontent.com/Yam-Y-c/Teo/refs/heads/main/1.png" alt="Profile 1"></div>
+                            <div class="slide"><img src="https://raw.githubusercontent.com/Yam-Y-c/Teo/refs/heads/main/2.png" alt="Profile 2"></div>
+                            <div class="slide"><img src="https://raw.githubusercontent.com/Yam-Y-c/Teo/refs/heads/main/3.png" alt="Profile 3"></div>
+                            <div class="slide"><img src="https://raw.githubusercontent.com/Yam-Y-c/Teo/refs/heads/main/4.png" alt="Profile 4"></div>
+                            <div class="slide"><img src="https://raw.githubusercontent.com/Yam-Y-c/Teo/refs/heads/main/5s.png" alt="Profile 5"></div>
+                        </div>
+                    </div>
+                    <button class="arrow-btn next-btn" onclick="moveSlide('profile', 1)">❯</button>
+                </div>
+            </section>
+
+            <section id="worldview" class="tab-content">
+                <div class="slider-outer-wrapper">
+                    <button class="arrow-btn prev-btn" onclick="moveSlide('worldview', -1)">❮</button>
+                    <div class="slider-container" 
+                         ontouchstart="handleTouchStart(event)" 
+                         ontouchend="handleTouchEnd(event, 'worldview')">
+                        <div class="slider-wrapper" id="wrapper-worldview">
+                            <div class="slide"><img src="https://raw.githubusercontent.com/Yam-Y-c/Teo/refs/heads/main/6.png" alt="Worldview 1"></div>
+                            <div class="slide"><img src="https://raw.githubusercontent.com/Yam-Y-c/Teo/refs/heads/main/7.png" alt="Worldview 2"></div>
+                            <div class="slide"><img src="https://raw.githubusercontent.com/Yam-Y-c/Teo/refs/heads/main/8.png" alt="Worldview 3"></div>
+                            <div class="slide"><img src="https://raw.githubusercontent.com/Yam-Y-c/Teo/refs/heads/main/9.png" alt="Worldview 4"></div>
+                            <div class="slide"><img src="https://raw.githubusercontent.com/Yam-Y-c/Teo/refs/heads/main/10.png" alt="Worldview 5"></div>
+                        </div>
+                    </div>
+                    <button class="arrow-btn next-btn" onclick="moveSlide('worldview', 1)">❯</button>
+                </div>
+            </section>
+
+            <section id="system" class="tab-content">
+                <div class="slider-outer-wrapper">
+                    <button class="arrow-btn prev-btn" onclick="moveSlide('system', -1)">❮</button>
+                    <div class="slider-container" 
+                         ontouchstart="handleTouchStart(event)" 
+                         ontouchend="handleTouchEnd(event, 'system')">
+                        <div class="slider-wrapper" id="wrapper-system">
+                            <div class="slide"><img src="https://raw.githubusercontent.com/Yam-Y-c/Teo/refs/heads/main/11.png" alt="System 1"></div>
+                            <div class="slide"><img src="https://raw.githubusercontent.com/Yam-Y-c/Teo/refs/heads/main/12s.png" alt="System 2"></div>
+                        </div>
+                    </div>
+                    <button class="arrow-btn next-btn" onclick="moveSlide('system', 1)">❯</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // 탭 전환 기능
+        function openTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            // 클릭된 버튼 처리 (화살표 클릭 시 event가 다를 수 있어 타겟팅 수정)
+            if(event && event.currentTarget) {
+                event.currentTarget.classList.add('active');
+            } else {
+                // 스크립트로 호출 시 첫 번째 버튼 활성화
+                document.querySelector(`.nav-btn[onclick*="${tabName}"]`).classList.add('active');
+            }
+            
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        // 슬라이더 기능
+        const slideIndices = { 'profile': 0, 'worldview': 0, 'system': 0 };
+
+        function moveSlide(tabId, direction) {
+            const wrapper = document.getElementById(`wrapper-${tabId}`);
+            const totalSlides = wrapper.querySelectorAll('.slide').length;
+            
+            slideIndices[tabId] += direction;
+
+            // 무한 루프 처리
+            if (slideIndices[tabId] >= totalSlides) slideIndices[tabId] = 0;
+            if (slideIndices[tabId] < 0) slideIndices[tabId] = totalSlides - 1;
+
+            updateSlider(tabId);
+        }
+
+        function updateSlider(tabId) {
+            const wrapper = document.getElementById(`wrapper-${tabId}`);
+            const offset = -(slideIndices[tabId] * 100);
+            wrapper.style.transform = `translateX(${offset}%)`;
+        }
+
+        // 모바일 터치 스와이프 기능
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        function handleTouchStart(e) {
+            touchStartX = e.changedTouches.screenX;
+        }
+
+        function handleTouchEnd(e, tabId) {
+            touchEndX = e.changedTouches.screenX;
+            handleSwipe(tabId);
+        }
+
+        function handleSwipe(tabId) {
+            const swipeThreshold = 50; 
+            if (touchEndX < touchStartX - swipeThreshold) {
+                moveSlide(tabId, 1); // 왼쪽으로 스와이프
+            }
+            if (touchEndX > touchStartX + swipeThreshold) {
+                moveSlide(tabId, -1); // 오른쪽으로 스와이프
+            }
+        }
+    </script>
+</body>
+</html>
